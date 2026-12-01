@@ -1,0 +1,303 @@
+openapi: 3.1.0
+info:
+  title: OpenAPI definition
+  version: v0
+servers:
+- url: http://localhost:8080
+  description: Generated server url
+paths:
+  /api/client/customer/update:
+    put:
+      tags:
+      - customer-account-controller
+      operationId: updateProfile
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CustomerProfileRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseCustomerIdentity"
+  /api/client/customer/signup:
+    post:
+      tags:
+      - customer-account-controller
+      operationId: createProfile
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CustomerProfileRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseCustomerIdentity"
+  /api/admin/products:
+    post:
+      tags:
+      - admin-product-controller
+      operationId: createProduct
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateProductRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseProductResponse"
+  /api/admin/auth/refresh:
+    post:
+      tags:
+      - backoffice-auth-controller
+      operationId: refresh
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BackofficeRefreshRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseBackofficeLoginResponse"
+  /api/admin/auth/login:
+    post:
+      tags:
+      - backoffice-auth-controller
+      operationId: login
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BackofficeLoginRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseBackofficeLoginResponse"
+  /api/products:
+    get:
+      tags:
+      - product-controller
+      operationId: getProducts
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseListProductResponse"
+  /api/health:
+    get:
+      tags:
+      - health-controller
+      operationId: health
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseMapStringString"
+  /api/client/customer/profile:
+    get:
+      tags:
+      - customer-account-controller
+      operationId: getProfile
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseCustomerIdentity"
+components:
+  schemas:
+    CustomerProfileRequest:
+      type: object
+      properties:
+        firstName:
+          type: string
+          maxLength: 100
+          minLength: 0
+        lastName:
+          type: string
+          maxLength: 100
+          minLength: 0
+        phoneNum:
+          type: string
+          minLength: 1
+          pattern: "[0-9]{10}"
+      required:
+      - firstName
+      - lastName
+      - phoneNum
+    ApiResponseCustomerIdentity:
+      type: object
+      properties:
+        responseCode:
+          type: string
+        responseMsg:
+          type: string
+        refreshToken:
+          type: string
+        data:
+          $ref: "#/components/schemas/CustomerIdentity"
+    CustomerIdentity:
+      type: object
+      properties:
+        uid:
+          type: string
+        email:
+          type: string
+        emailVerified:
+          type: boolean
+        firstName:
+          type: string
+        lastName:
+          type: string
+        phoneNum:
+          type: string
+    CreateProductRequest:
+      type: object
+      properties:
+        categoryId:
+          type: integer
+          format: int64
+        sku:
+          type: string
+          maxLength: 64
+          minLength: 0
+        name:
+          type: string
+          maxLength: 160
+          minLength: 0
+        description:
+          type: string
+        price:
+          type: number
+        stockQuantity:
+          type: integer
+          format: int32
+      required:
+      - categoryId
+      - name
+      - price
+      - sku
+      - stockQuantity
+    ApiResponseProductResponse:
+      type: object
+      properties:
+        responseCode:
+          type: string
+        responseMsg:
+          type: string
+        refreshToken:
+          type: string
+        data:
+          $ref: "#/components/schemas/ProductResponse"
+    ProductResponse:
+      type: object
+      properties:
+        publicId:
+          type: string
+          format: uuid
+        name:
+          type: string
+        price:
+          type: number
+        available:
+          type: boolean
+        categoryPublicId:
+          type: string
+          format: uuid
+    BackofficeRefreshRequest:
+      type: object
+      properties:
+        refreshToken:
+          type: string
+          minLength: 1
+          pattern: "[A-Za-z0-9_-]{43}"
+      required:
+      - refreshToken
+    ApiResponseBackofficeLoginResponse:
+      type: object
+      properties:
+        responseCode:
+          type: string
+        responseMsg:
+          type: string
+        refreshToken:
+          type: string
+        data:
+          $ref: "#/components/schemas/BackofficeLoginResponse"
+    BackofficeLoginResponse:
+      type: object
+      properties:
+        accessToken:
+          type: string
+        tokenType:
+          type: string
+        expiresIn:
+          type: integer
+          format: int64
+    BackofficeLoginRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+        password:
+          type: string
+          minLength: 1
+      required:
+      - email
+      - password
+    ApiResponseListProductResponse:
+      type: object
+      properties:
+        responseCode:
+          type: string
+        responseMsg:
+          type: string
+        refreshToken:
+          type: string
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/ProductResponse"
+    ApiResponseMapStringString:
+      type: object
+      properties:
+        responseCode:
+          type: string
+        responseMsg:
+          type: string
+        refreshToken:
+          type: string
+        data:
+          type: object
+          additionalProperties:
+            type: string

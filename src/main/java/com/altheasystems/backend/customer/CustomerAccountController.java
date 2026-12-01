@@ -44,7 +44,7 @@ public class CustomerAccountController {
     ) {
         String email = verifiedEmail(jwt);
         var profile = profiles.create(jwt.getSubject(), email, request.firstName(), request.lastName(), request.phoneNum());
-        return ResponseEntity.created(URI.create("/api/client/profile"))
+        return ResponseEntity.created(URI.create("/api/client/customer/profile"))
                 .cacheControl(CacheControl.noStore())
                 .body(profileResponse(jwt.getSubject(), email, profile));
     }

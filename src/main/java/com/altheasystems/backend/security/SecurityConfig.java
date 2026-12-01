@@ -61,16 +61,16 @@ public class SecurityConfig {
         ));
 
         var createProfileEndpoint = PathPatternRequestMatcher.withDefaults()
-                .matcher(HttpMethod.POST, "/api/client/profile");
+                .matcher(HttpMethod.POST, "/api/client/customer/signup");
         var updateProfileEndpoint = PathPatternRequestMatcher.withDefaults()
-                .matcher(HttpMethod.PUT, "/api/client/profile");
+                .matcher(HttpMethod.PUT, "/api/client/customer/update");
         return http
                 .securityMatcher("/api/client/**")
                 .csrf(csrf -> csrf.ignoringRequestMatchers(createProfileEndpoint, updateProfileEndpoint))
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(createProfileEndpoint, updateProfileEndpoint).authenticated()
-                        .requestMatchers(HttpMethod.GET, "/api/client/profile").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/api/client/customer/profile").authenticated()
                         .anyRequest().denyAll())
                 .oauth2ResourceServer(resourceServer -> resourceServer
                         .authenticationEntryPoint(authenticationRequired(exceptionResolver))
