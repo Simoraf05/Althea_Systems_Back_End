@@ -1,6 +1,6 @@
 package com.altheasystems.backend.health;
 
-import com.altheasystems.backend.api.ApiResponse;
+import com.altheasystems.backend.shared.api.ApiResponse;
 import java.util.Map;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
